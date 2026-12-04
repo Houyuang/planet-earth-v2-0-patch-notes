@@ -1,41 +1,34 @@
-// Planet Earth v2.0 — Patch Notes: entry printer.
+// Entry printer for the Planet Earth v2.0 patch-notes submission.
 //
-// This little program has exactly one responsibility: find the
-// entry.txt file that lives alongside it on disk and send that
-// file's contents to standard output, byte for byte, with nothing
-// added and nothing taken away.
+// What this script does, in one sentence: it reads the entry.txt file
+// sitting in the same folder as this script and copies those bytes
+// to stdout exactly as they are stored on disk.
 //
-// The entry file is located relative to this source file itself,
-// never relative to wherever the caller happens to be standing
-// when they launch the program. That way the output is the same
-// no matter which directory the terminal is sitting in.
+// The path is derived from this module's own location, so the
+// working directory of whoever launches the script is irrelevant.
 
-import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-async function printEntry(): Promise<void> {
-  // Anchor the lookup to this module's own URL, then resolve the
-  // neighbouring data file against that anchor.
-  const entryLocation = new URL("./entry.txt", import.meta.url);
+// Turn this module's URL back into a plain filesystem path, then
+// point at the data file that ships beside the source.
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const entryPath = join(scriptDir, "entry.txt");
 
-  let payload: Buffer;
-  try {
-    payload = await readFile(entryLocation);
-  } catch (cause) {
-    // A failed read must never produce partial output. Keep
-    // stdout completely clean, explain what went wrong on the
-    // error stream instead, and report a non-zero status so any
-    // caller or harness can tell this run did not succeed.
-    const reason =
-      cause instanceof Error ? cause.message : String(cause);
-    console.error(
-      `Failed to print the entry: could not read ${entryLocation.pathname} (${reason})`,
-    );
-    process.exit(1);
-  }
-
-  // Hand the raw bytes straight to stdout. No trimming, no extra
-  // newline, no decoration — the file speaks for itself.
-  process.stdout.write(payload);
+let bytes: Buffer;
+try {
+  bytes = readFileSync(entryPath);
+} catch (err) {
+  // Nothing may leak onto stdout when the read fails: diagnostics
+  // belong on stderr, and the exit status must signal the failure.
+  const detail = err instanceof Error ? err.message : `${err}`;
+  console.error(`entry printer: unable to read ${entryPath}: ${detail}`);
+  process.exit(1);
 }
 
-await printEntry();
+// Emit the buffer untouched — no decoding to a string, no trimming,
+// and no trailing newline added on top of what the file contains.
+// (Runs natively under Node 22, which executes TypeScript source
+// directly; no build step and no third-party packages involved.)
+process.stdout.write(bytes);

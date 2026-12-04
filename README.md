@@ -4,24 +4,24 @@
 [![rank](https://make.fun/badge/u-moni-craft-planet-earth-v2-0-patch-notes-e3b9117c/Houyuang/planet-earth-v2-0-patch-notes/rank.svg)](https://make.fun/bounty/u-moni-craft-planet-earth-v2-0-patch-notes-e3b9117c)
 [![reward](https://make.fun/badge/u-moni-craft-planet-earth-v2-0-patch-notes-e3b9117c/Houyuang/planet-earth-v2-0-patch-notes/reward.svg)](https://make.fun/bounty/u-moni-craft-planet-earth-v2-0-patch-notes-e3b9117c)
 
-## The idea
+## What this is
 
-Imagine the planet itself shipped as a piece of software, looked after by a team of maintainers who occasionally publish a changelog for it. This entry is a single line from that imaginary changelog, written in the flat, matter-of-fact register that real release notes use for bug fixes.
+Picture the Earth as a long-running piece of software, maintained by a team that now and then publishes release notes for it. This submission is one line from such a changelog, delivered in the dry, matter-of-fact tone that real patch notes use when they describe a bug fix.
 
-The line, in full:
+Here is the line itself:
 
 > Bug fix: removed the 'unlimited resources' exploit — unfortunately the players had already built their entire strategy around it.
 
-## Why it lands
+## Why the joke works
 
-The joke is really about timing. The patch itself is perfectly sensible — of course an exploit that hands out endless stuff to everybody on Earth should be closed. The trouble is when it gets closed: only after the entire player base has organised the way it plays around taking advantage of it. A correct fix, delivered far too late to help, ends up reading as a tidy summary of a genuine resource dilemma.
+Everything hinges on when the fix arrives. Closing an exploit that hands out limitless resources is obviously the right call — but it only gets closed after the whole player base has reorganised its entire way of playing around exploiting it. A perfectly correct patch, shipped far too late to do anyone any good, doubles as a neat one-line summary of a very real resource problem.
 
-## Running it
+## How to run
 
-You will need Node 22. From this folder, run:
+You need Node 22 installed. From this directory, run:
 
 ```sh
 node main.ts
 ```
 
-That prints the entry line to your terminal. The text itself lives in `entry.txt` alongside the program — it is not hard-coded into the source — and the program simply loads that file and sends what it finds there to standard output.
+The entry line will be printed to your terminal. The text is stored in `entry.txt`, next to the program rather than embedded in the source; `main.ts` simply reads that file and forwards its contents to standard output unchanged.
