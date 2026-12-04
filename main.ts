@@ -1,34 +1,41 @@
-// Entry runner for the Planet Earth v2.0 patch-notes submission.
+// Planet Earth v2.0 — Patch Notes: entry printer.
 //
-// The actual patch-note line lives in a plain text file sitting
-// beside this module. All this program does is load that file and
-// push its bytes out to standard output, untouched, so what the
-// reader sees is precisely what is stored on disk.
+// This little program has exactly one responsibility: find the
+// entry.txt file that lives alongside it on disk and send that
+// file's contents to standard output, byte for byte, with nothing
+// added and nothing taken away.
+//
+// The entry file is located relative to this source file itself,
+// never relative to wherever the caller happens to be standing
+// when they launch the program. That way the output is the same
+// no matter which directory the terminal is sitting in.
 
-const siblingName = "entry.txt";
+import { readFile } from "node:fs/promises";
 
-// Work out where the data file sits, relative to this source file,
-// rather than relative to whatever directory the caller happens
-// to be standing in when they launch the program.
-function locateSibling(): URL {
-  return new URL(`./${siblingName}`, import.meta.url);
-}
+async function printEntry(): Promise<void> {
+  // Anchor the lookup to this module's own URL, then resolve the
+  // neighbouring data file against that anchor.
+  const entryLocation = new URL("./entry.txt", import.meta.url);
 
-// Fetch the stored bytes, or explain the failure and give up.
-async function fetchPayload(): Promise<Uint8Array> {
-  const target = locateSibling();
+  let payload: Buffer;
   try {
-    const bytes = await Deno.readFile(target);
-    return bytes;
+    payload = await readFile(entryLocation);
   } catch (cause) {
-    const reason = cause instanceof Error ? cause.message : `${cause}`;
-    console.error(`Entry runner failed: cannot read ${siblingName} next to main.ts — ${reason}. Check the file exists and is readable, then try again.`);
-    Deno.exit(1);
+    // A failed read must never produce partial output. Keep
+    // stdout completely clean, explain what went wrong on the
+    // error stream instead, and report a non-zero status so any
+    // caller or harness can tell this run did not succeed.
+    const reason =
+      cause instanceof Error ? cause.message : String(cause);
+    console.error(
+      `Failed to print the entry: could not read ${entryLocation.pathname} (${reason})`,
+    );
+    process.exit(1);
   }
+
+  // Hand the raw bytes straight to stdout. No trimming, no extra
+  // newline, no decoration — the file speaks for itself.
+  process.stdout.write(payload);
 }
 
-const payload = await fetchPayload();
-
-// Send the payload out exactly as read: no trimming, no added
-// newline, and nothing else written to stdout.
-await Deno.stdout.write(payload);
+await printEntry();
