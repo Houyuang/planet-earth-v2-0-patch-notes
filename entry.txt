@@ -1,0 +1,1 @@
+Bug fix: removed the 'unlimited resources' exploit — unfortunately the players had already built their entire strategy around it.
