@@ -1,34 +1,40 @@
-// Entry printer for the Planet Earth v2.0 patch-notes submission.
+// main.ts — tiny launcher for this make.fun entry.
 //
-// What this script does, in one sentence: it reads the entry.txt file
-// sitting in the same folder as this script and copies those bytes
-// to stdout exactly as they are stored on disk.
+// Its single job is to hand the stored entry text to whoever runs
+// it: find entry.txt in this file's own directory, load it as an
+// opaque chunk of bytes, and push that chunk to stdout untouched.
 //
-// The path is derived from this module's own location, so the
-// working directory of whoever launches the script is irrelevant.
+// Node 22 runs this TypeScript source directly, and everything
+// below comes from the Node standard library — no dependencies.
+//
+// Failure contract: if entry.txt cannot be read, nothing is
+// written to stdout, an explanation goes to stderr, and the
+// process exits with code 1.
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Turn this module's URL back into a plain filesystem path, then
-// point at the data file that ships beside the source.
-const scriptDir = dirname(fileURLToPath(import.meta.url));
-const entryPath = join(scriptDir, "entry.txt");
+// Anchor the lookup to this module rather than to the caller's
+// current directory, so the entry is found no matter where the
+// process happens to be started from.
+const here = dirname(fileURLToPath(import.meta.url));
+const target = join(here, "entry.txt");
 
-let bytes: Buffer;
+let payload: Buffer;
+
 try {
-  bytes = readFileSync(entryPath);
-} catch (err) {
-  // Nothing may leak onto stdout when the read fails: diagnostics
-  // belong on stderr, and the exit status must signal the failure.
-  const detail = err instanceof Error ? err.message : `${err}`;
-  console.error(`entry printer: unable to read ${entryPath}: ${detail}`);
+  payload = readFileSync(target);
+} catch (failure) {
+  // Keep stdout clean on the error path: explain the problem on
+  // stderr instead, then signal failure through the exit code.
+  const reason =
+    failure instanceof Error ? failure.message : String(failure);
+  console.error(`main.ts: cannot read entry file (${target}): ${reason}`);
   process.exit(1);
 }
 
-// Emit the buffer untouched — no decoding to a string, no trimming,
-// and no trailing newline added on top of what the file contains.
-// (Runs natively under Node 22, which executes TypeScript source
-// directly; no build step and no third-party packages involved.)
-process.stdout.write(bytes);
+// Write the buffer as-is. Decoding it into a string, trimming it,
+// or appending a newline would all change the bytes, so none of
+// that happens here — stdout receives exactly what the file holds.
+process.stdout.write(payload);
